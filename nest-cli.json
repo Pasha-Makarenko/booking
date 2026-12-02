@@ -1,0 +1,6 @@
+{
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "builder": "swc"
+  }
+}
