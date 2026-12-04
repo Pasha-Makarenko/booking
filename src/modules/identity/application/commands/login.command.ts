@@ -6,7 +6,7 @@ import { HashService } from "@/modules/identity/domain/services/hash.service"
 import { Logger } from "@/modules/shared/application/interfaces/logger.interface"
 import { TransactionsManager } from "@/modules/shared/application/interfaces/transactions.manager"
 import { InvalidDataException } from "@/modules/shared/domain/exceptions/invalid-data.exception"
-import { NotFoundException } from "@/modules/shared/domain/exceptions/not-found.exception"
+import { UnauthorizedException } from "@/modules/shared/domain/exceptions/unauthorized.exception"
 import { IdGenerator } from "@/modules/shared/domain/services/id-generator.service"
 
 export class Login {
@@ -42,18 +42,13 @@ export class Login {
     const account = await this.accountsRepository.findByEmail(email)
 
     if (!account) {
-      throw new NotFoundException("Account not found", {
-        email
-      })
+      throw new UnauthorizedException("Invalid credentials")
     }
 
     const isMatches = this.hashService.compare(password, account.hashedPassword)
 
     if (!isMatches) {
-      throw new InvalidDataException("Account credentials invalid", {
-        email,
-        userAgent
-      })
+      throw new UnauthorizedException("Invalid credentials")
     }
 
     const session = new Session(
