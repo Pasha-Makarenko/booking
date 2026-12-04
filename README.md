@@ -2,37 +2,52 @@
 
 API для бронювання ресурсу (кімнати) на часовий інтервал. Ідентифікація через cookie-сесії
 
-Стек: Nest + Fastify, Biome, pnpm
+Стек: Nest + Fastify, PostgreSQL + MikroORM, Biome, pnpm, Docker Compose
 
 ## Вимоги
 
 Node.js: v24.x
 pnpm: 10.32.1
+Docker з compose
 
 ## Запуск
 
 Встановіть залежності
 
 ```
-pnpm ci
+pnpm install --frozen-lockfile
 ```
 
-Створіть файл `.env.development` в корені проєкту і заповніть шаблон:
-
-```env
-API_PORT=3000
-API_HOST=http://localhost
-API_COOKIE_SECRET=secret
-API_AUTH_SESSION_TTL=86400000
-API_AUTH_SESSION_REFRESH_FACTOR=0.7
-API_AUTH_TOKEN_TTL=3600000
-
-NODE_ENV=development
-```
-
-Запустіть сервер
+Створіть `.env.development` з шаблону `.env.example` (для prod аналогічно `.env.production`). `DB_PORT` це порт БД на хості, обирайте вільний і не 5432-5434. Всередині compose-мережі сервер сам ходить на `database:5432`
 
 ```
-pnpm start:dev
-curl -s http://localhost:$API_PORT/version
+cp .env.example .env.development
 ```
+
+Підняти БД і сервер в docker
+
+```
+make up
+make version
+make smoke
+make down
+```
+
+Або сервер на хості (БД все одно в docker: `docker compose -f compose.yaml --env-file .env.development up -d database`)
+
+```
+pnpm migration:up
+pnpm seed
+pnpm dev
+```
+
+## Команди
+
+- `make up` / `make down`: dev-оточення в docker (міграції і сід накочує одноразовий сервіс migrate)
+- `make migrate`, `make seed`: міграції і початкові ресурси з хоста
+- `make version`: SHA збірки з `GET /version`
+- `make smoke`: наскрізний сценарій через API на запущеній системі
+- `make race`: 10 паралельних бронювань одного слоту, очікується 1x201 і 9x409
+- `make down-db`: зупиняє БД, очікує 503, повертає БД і перевіряє відновлення
+- `make fail-fast`: зупиняє БД і перевіряє, що застосунок падає на старті
+- `pnpm up:prod` / `pnpm down:prod`: prod оточення
