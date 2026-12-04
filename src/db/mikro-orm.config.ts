@@ -31,8 +31,8 @@ export default defineConfig({
   debug: !config.isProduction,
   migrations: {
     tableName: "mikro_orm_migrations",
-    path: "./migrations",
-    pathTs: "./migrations",
+    path: "./dist/db/migrations",
+    pathTs: "./src/db/migrations",
     glob: "!(*.d).{js,ts,cjs,mjs}",
     transactional: true,
     disableForeignKeys: true,
@@ -40,8 +40,8 @@ export default defineConfig({
   },
   seeder: {
     defaultSeeder: "DatabaseSeeder",
-    path: "./seeders",
-    pathTs: "./seeders",
+    path: "./dist/db/seeders",
+    pathTs: "./src/db/seeders",
     glob: "!(*.d).{js,ts,cjs,mjs}",
     emit: "ts",
     fileName: (className: string) => className
