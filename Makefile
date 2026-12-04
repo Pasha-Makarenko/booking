@@ -7,7 +7,7 @@ export
 BASE_URL ?= http://localhost:$(API_PORT)
 COMPOSE = docker compose -f compose.yaml -f compose.dev.yaml --env-file .env.development
 
-.PHONY: up down logs migrate seed version smoke race down-db fail-fast test test-unit coverage mutation
+.PHONY: up down logs migrate seed version smoke race down-db fail-fast test test-unit coverage mutation ci ci-audit image-smoke
 
 up:
 	pnpm up:dev
@@ -54,3 +54,16 @@ coverage:
 
 mutation:
 	pnpm mutation
+
+ci:
+	pnpm format
+	pnpm lint
+	pnpm typecheck
+	pnpm build
+	pnpm test
+
+ci-audit:
+	sh scripts/ci-audit.sh
+
+image-smoke:
+	sh scripts/image-smoke.sh
