@@ -30,6 +30,10 @@ export class Session extends BaseEntity {
     return this._destroyedAt
   }
 
+  needsRefresh(ttl: number, remainingFactor: number) {
+    return this._expiredAt.getTime() - Date.now() <= ttl * remainingFactor
+  }
+
   refresh(ttl: number, remainingFactor: number) {
     const now = Date.now()
     const remainingTtl = this._expiredAt.getTime() - now

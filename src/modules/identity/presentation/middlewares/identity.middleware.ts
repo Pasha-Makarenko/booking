@@ -1,3 +1,4 @@
+import type { ServerResponse } from "node:http"
 import {
   Inject,
   Injectable,
@@ -13,7 +14,6 @@ import {
 } from "@/modules/identity/domain/repositories/sessions.repository"
 import { AlsService } from "@/modules/identity/infrastructure/services/als.service"
 import { Logger } from "@/modules/shared/application/interfaces/logger.interface"
-import { UnauthorizedException } from "@/modules/shared/domain/exceptions/unauthorized.exception"
 
 @Injectable()
 export class IdentityMiddleware implements NestMiddleware {
@@ -28,7 +28,7 @@ export class IdentityMiddleware implements NestMiddleware {
     private readonly refreshUseCase: Refresh
   ) {}
 
-  async use(req: FastifyRequest, _res: FastifyReply, next: () => void) {
+  async use(req: FastifyRequest, res: FastifyReply, next: () => void) {
     this.logger.log({
       operation: "IdentityMiddleware.use",
       message: "Trying to get session from cookies"
@@ -46,14 +46,32 @@ export class IdentityMiddleware implements NestMiddleware {
     session = await this.sessionsRepository.findById(sessionId)
 
     if (!session?.account) {
-      throw new UnauthorizedException("No such session", {
-        sessionId
+      this.logger.warn({
+        operation: "IdentityMiddleware.use",
+        message: "Session from cookie not found, treating request as anonymous"
       })
+      this.clearSessionCookie(res)
+
+      return this.alsService.storage.run({ session: null }, () => next())
     }
 
-    await this.refreshUseCase.execute(session)
+    const isActive = await this.refreshUseCase.execute(session)
+
+    if (!isActive) {
+      this.clearSessionCookie(res)
+
+      return this.alsService.storage.run({ session: null }, () => next())
+    }
 
     this.alsService.storage.run({ session }, () => next())
+  }
+
+  private clearSessionCookie(res: FastifyReply) {
+    const raw = (res as unknown as { raw?: ServerResponse }).raw ?? res
+    ;(raw as unknown as ServerResponse).setHeader(
+      "Set-Cookie",
+      "sid=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict"
+    )
   }
 
   private getCookies(req: FastifyRequest) {

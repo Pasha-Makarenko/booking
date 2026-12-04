@@ -11,6 +11,10 @@ export class Refresh {
   ) {}
 
   async execute(session: Session) {
+    if (!session.needsRefresh(this.sessionTtl, this.refreshFactor)) {
+      return true
+    }
+
     this.logger.log({
       operation: "Refresh.execute",
       message: "Trying to refresh session",
@@ -21,10 +25,14 @@ export class Refresh {
       session.refresh(this.sessionTtl, this.refreshFactor)
     })
 
+    const isActive = session.destroyedAt === null
+
     this.logger.log({
       operation: "Refresh.execute",
-      message: "Session refreshed successfully",
+      message: isActive ? "Session refreshed" : "Session expired and destroyed",
       sessionId: session.id
     })
+
+    return isActive
   }
 }
