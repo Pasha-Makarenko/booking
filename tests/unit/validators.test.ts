@@ -190,6 +190,17 @@ describe("isPassword", () => {
     assert.equal(isPassword("Passw0rd#x"), false)
   })
 
+  it("accepts lowercase letter, digit and symbol anywhere in the string", () => {
+    assert.equal(isPassword("ABC1!defg"), true)
+    assert.equal(isPassword("ABCDEFG1!a"), true)
+    assert.equal(isPassword("abcdefgH1!"), true)
+  })
+
+  it("rejects a forbidden character at the start", () => {
+    assert.equal(isPassword("#Passw0rd!x"), false)
+    assert.equal(isPassword(" Passw0rd!x"), false)
+  })
+
   it("rejects non strings", () => {
     assert.equal(isPassword(undefined as unknown as string), false)
   })
