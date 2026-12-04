@@ -47,6 +47,10 @@ pnpm dev
 - `make migrate`, `make seed`: міграції і початкові ресурси з хоста
 - `make version`: SHA збірки з `GET /version`
 - `make smoke`: наскрізний сценарій через API на запущеній системі
+- `make test`: сам піднімає Postgres у Testcontainers, накочує міграції, збирає застосунок і проганяє unit, інтеграційні та e2e тести. Потрібен Docker і Node 24
+- `make test-unit`: тільки unit тести, без Docker
+- `make coverage`: те саме що `make test`, але зі звітом покриття по рядках, гілках і функціях в консолі
+- `make mutation`: Stryker на `Timeslot`, `validators.ts` і `CancelBooking`, звіт у `reports/mutation/index.html`
 - `make race`: 10 паралельних бронювань одного слоту, очікується 1x201 і 9x409
 - `make down-db`: зупиняє БД, очікує 503, повертає БД і перевіряє відновлення
 - `make fail-fast`: зупиняє БД і перевіряє, що застосунок падає на старті

@@ -20,11 +20,14 @@
     "format": "biome format .",
     "format:fix": "biome format --write .",
     "typecheck": "tsc --noEmit",
-    "test:domain": "node --test --import tsx tests/domain/*.test.ts",
     "migration:create": "mikro-orm migration:create",
     "migration:up": "mikro-orm migration:up",
     "migration:down": "mikro-orm migration:down",
-    "seed": "mikro-orm seeder:run"
+    "seed": "mikro-orm seeder:run",
+    "test": "tsx tests/run.ts",
+    "test:unit": "node --import tsx --test tests/unit/*.test.ts",
+    "test:coverage": "COVERAGE=1 tsx tests/run.ts",
+    "mutation": "stryker run"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
@@ -47,10 +50,15 @@
     "@mikro-orm/migrations": "^7.2.13",
     "@mikro-orm/seeder": "^7.2.13",
     "@nestjs/cli": "^12.0.15",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/tap-runner": "^10.1.1",
+    "@stryker-mutator/typescript-checker": "^10.1.1",
     "@swc/cli": "^0.8.2",
     "@swc/core": "^1.16.22",
+    "@testcontainers/postgresql": "^12.2.2",
     "@types/node": "^26.6.11",
     "lefthook": "^2.2.4",
+    "testcontainers": "^12.2.2",
     "tsx": "^4.23.15",
     "typescript": "^6"
   }

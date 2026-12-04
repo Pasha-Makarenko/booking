@@ -18,5 +18,5 @@ pre-push:
       run: pnpm typecheck
     - name: build
       run: pnpm build
-    - name: test:domain
-      run: pnpm test:domain
+    - name: test:unit
+      run: pnpm test:unit

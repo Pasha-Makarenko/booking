@@ -9,6 +9,7 @@
 
 1. збірка
 2. smoke-тест
+3. unit тести (`pnpm test:unit`)
 
 У CI з четвертої лаби: лінт, збірка, тести, conventional commits. Мердж без зеленого CI не робимо
 

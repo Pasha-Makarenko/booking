@@ -7,7 +7,7 @@ export
 BASE_URL ?= http://localhost:$(API_PORT)
 COMPOSE = docker compose -f compose.yaml -f compose.dev.yaml --env-file .env.development
 
-.PHONY: up down logs migrate seed version smoke race down-db fail-fast
+.PHONY: up down logs migrate seed version smoke race down-db fail-fast test test-unit coverage mutation
 
 up:
 	pnpm up:dev
@@ -42,3 +42,15 @@ fail-fast: export DB_HOST=localhost
 fail-fast:
 	pnpm build
 	COMPOSE="$(COMPOSE)" sh scripts/fail-fast.sh
+
+test:
+	pnpm test
+
+test-unit:
+	pnpm test:unit
+
+coverage:
+	pnpm test:coverage
+
+mutation:
+	pnpm mutation
