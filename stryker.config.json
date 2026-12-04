@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "tap",
+  "tap": {
+    "nodeArgs": ["--import", "tsx", "--test-reporter=tap"],
+    "testFiles": ["tests/unit/*.test.ts"]
+  },
+  "checkers": ["typescript"],
+  "tsconfigFile": "tsconfig.json",
+  "mutate": [
+    "src/modules/booking/domain/value-objects/timeslot.value-object.ts",
+    "src/modules/booking/application/commands/cancel-booking.command.ts",
+    "src/modules/shared/domain/validators.ts"
+  ],
+  "reporters": ["clear-text", "html", "json"],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "incremental": false,
+  "concurrency": 4,
+  "timeoutMS": 5000,
+  "plugins": [
+    "@stryker-mutator/tap-runner",
+    "@stryker-mutator/typescript-checker"
+  ]
+}
