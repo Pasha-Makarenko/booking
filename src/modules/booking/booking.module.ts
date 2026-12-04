@@ -1,3 +1,5 @@
+import { MikroOrmModule } from "@mikro-orm/nestjs"
+import { EntityManager } from "@mikro-orm/postgresql"
 import { Logger, Module } from "@nestjs/common"
 import { CancelBooking } from "@/modules/booking/application/commands/cancel-booking.command"
 import { CreateBooking } from "@/modules/booking/application/commands/create-booking.command"
@@ -25,12 +27,12 @@ import {
   RESOURCE_REPOSITORY,
   ResourceRepository
 } from "@/modules/booking/domain/repositories/resource.repository"
-import { bookingDatabase } from "@/modules/booking/infrastructure/persistance/booking.database"
-import { InMemoryBookingRepository } from "@/modules/booking/infrastructure/persistance/repositories/booking.repository"
-import { InMemoryBookingReadRepository } from "@/modules/booking/infrastructure/persistance/repositories/booking-read.repository"
-import { InMemoryResourceRepository } from "@/modules/booking/infrastructure/persistance/repositories/resource.repository"
-import { InMemoryResourceReadRepository } from "@/modules/booking/infrastructure/persistance/repositories/resource-read.repository"
-import { resourceDatabase } from "@/modules/booking/infrastructure/persistance/resource.database"
+import { MikroORMBookingRepository } from "@/modules/booking/infrastructure/persistance/repositories/booking.repository"
+import { MikroOrmBookingReadRepository } from "@/modules/booking/infrastructure/persistance/repositories/booking-read.repository"
+import { MikroOrmResourceRepository } from "@/modules/booking/infrastructure/persistance/repositories/resource.repository"
+import { MikroOrmResourceReadRepository } from "@/modules/booking/infrastructure/persistance/repositories/resource-read.repository"
+import { ResourceSchema } from "@/modules/booking/infrastructure/persistance/schemas/resource.schema"
+import { TimeslotSchema } from "@/modules/booking/infrastructure/persistance/schemas/timeslot.schema"
 import { BookingController } from "@/modules/booking/presentation/controllers/booking.controller"
 import { ResourceController } from "@/modules/booking/presentation/controllers/resource.controller"
 import { IdentityModule } from "@/modules/identity/identity.module"
@@ -46,30 +48,42 @@ import {
   ID_GENERATOR,
   IdGenerator
 } from "@/modules/shared/domain/services/id-generator.service"
+import { BaseSchema } from "@/modules/shared/infrastructure/persistance/schemas/base.schema"
 import { SharedModule } from "@/modules/shared/shared.module"
+import { BookingSchema } from "./infrastructure/persistance/schemas/booking.schema"
 
 @Module({
-  imports: [SharedModule, IdentityModule],
+  imports: [
+    SharedModule,
+    IdentityModule,
+    MikroOrmModule.forFeature([
+      BaseSchema,
+      ResourceSchema,
+      BookingSchema,
+      TimeslotSchema
+    ])
+  ],
   controllers: [BookingController, ResourceController],
   providers: [
     {
       provide: BOOKING_REPOSITORY,
-      useValue: new InMemoryBookingRepository(bookingDatabase)
+      useFactory: (em: EntityManager) => new MikroORMBookingRepository(em),
+      inject: [EntityManager]
     },
     {
       provide: BOOKING_READ_REPOSITORY,
-      useValue: new InMemoryBookingReadRepository(bookingDatabase)
+      useFactory: (em: EntityManager) => new MikroOrmBookingReadRepository(em),
+      inject: [EntityManager]
     },
     {
       provide: RESOURCE_REPOSITORY,
-      useValue: new InMemoryResourceRepository(resourceDatabase)
+      useFactory: (em: EntityManager) => new MikroOrmResourceRepository(em),
+      inject: [EntityManager]
     },
     {
       provide: RESOURCE_READ_REPOSITORY,
-      useValue: new InMemoryResourceReadRepository(
-        resourceDatabase,
-        bookingDatabase
-      )
+      useFactory: (em: EntityManager) => new MikroOrmResourceReadRepository(em),
+      inject: [EntityManager]
     },
     {
       provide: BOOKING_FACTORY,

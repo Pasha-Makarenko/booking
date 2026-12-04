@@ -1,4 +1,4 @@
-import { Booking } from "@/modules/booking/domain/entities/booking.entity"
+import { Booking } from "@/modules/booking/domain/entities/booking"
 import { PaginationDto } from "@/modules/shared/application/dto/pagination.dto"
 import {
   Dto,
@@ -8,8 +8,8 @@ import {
   isBoolean,
   isDate,
   isNumber,
-  isString,
-  isUndefined
+  isUndefined,
+  isUuid
 } from "@/modules/shared/domain/validators"
 import { BookingResponseDto } from "./get-booking.dto"
 
@@ -28,7 +28,7 @@ export class GetBookingListDto implements Dto {
       isNumber(this.offset) &&
       isNumber(this.take) &&
       (isBoolean(this.isCancelled) || isUndefined(this.isCancelled)) &&
-      (isString(this.resourceId) || isUndefined(this.resourceId)) &&
+      (isUuid(this.resourceId) || isUndefined(this.resourceId)) &&
       (isDate(this.startDate) || isUndefined(this.startDate)) &&
       (isDate(this.endDate) || isUndefined(this.endDate))
     )

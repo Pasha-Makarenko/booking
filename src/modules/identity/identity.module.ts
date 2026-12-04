@@ -1,3 +1,5 @@
+import { MikroOrmModule } from "@mikro-orm/nestjs"
+import { EntityManager } from "@mikro-orm/postgresql"
 import { Logger, MiddlewareConsumer, Module, NestModule } from "@nestjs/common"
 import { Login } from "@/modules/identity/application/commands/login.command"
 import { Logout } from "@/modules/identity/application/commands/logout.command"
@@ -20,10 +22,10 @@ import {
   HASH_SERVICE,
   HashService
 } from "@/modules/identity/domain/services/hash.service"
-import { accountDatabase } from "@/modules/identity/infrastructure/persistance/account.database"
-import { InMemoryAccountsRepository } from "@/modules/identity/infrastructure/persistance/repositories/accounts.repository"
-import { InMemorySessionsRepository } from "@/modules/identity/infrastructure/persistance/repositories/sessions.repository"
-import { sessionDatabase } from "@/modules/identity/infrastructure/persistance/session.database"
+import { MikroORMAccountsRepository } from "@/modules/identity/infrastructure/persistance/repositories/accounts.repository"
+import { MikroORMSessionsRepository } from "@/modules/identity/infrastructure/persistance/repositories/sessions.repository"
+import { AccountSchema } from "@/modules/identity/infrastructure/persistance/schemas/account.schema"
+import { SessionSchema } from "@/modules/identity/infrastructure/persistance/schemas/session.schema"
 import { AlsService } from "@/modules/identity/infrastructure/services/als.service"
 import { CryptoHashService } from "@/modules/identity/infrastructure/services/hash.service"
 import { AlsIdentityProvider } from "@/modules/identity/infrastructure/services/identity.provider"
@@ -41,11 +43,15 @@ import {
   ID_GENERATOR,
   IdGenerator
 } from "@/modules/shared/domain/services/id-generator.service"
+import { BaseSchema } from "@/modules/shared/infrastructure/persistance/schemas/base.schema"
 import { ConfigService } from "@/modules/shared/presentation/services/config.service"
 import { SharedModule } from "@/modules/shared/shared.module"
 
 @Module({
-  imports: [SharedModule],
+  imports: [
+    SharedModule,
+    MikroOrmModule.forFeature([BaseSchema, AccountSchema, SessionSchema])
+  ],
   providers: [
     {
       provide: HASH_SERVICE,
@@ -66,11 +72,13 @@ import { SharedModule } from "@/modules/shared/shared.module"
     },
     {
       provide: ACCOUNTS_REPOSITORY,
-      useValue: new InMemoryAccountsRepository(accountDatabase)
+      useFactory: (em: EntityManager) => new MikroORMAccountsRepository(em),
+      inject: [EntityManager]
     },
     {
       provide: SESSIONS_REPOSITORY,
-      useValue: new InMemorySessionsRepository(sessionDatabase)
+      useFactory: (em: EntityManager) => new MikroORMSessionsRepository(em),
+      inject: [EntityManager]
     },
     {
       provide: ACCOUNT_FACTORY,

@@ -36,9 +36,15 @@ const isPort = (value: unknown) =>
 
 export const createConfig: (env: Record<string, unknown>) => AppConfig =
   env => ({
+    database: {
+      host: validate(env.DB_HOST, "DB_HOST", isString, String),
+      port: validate(env.DB_PORT, "DB_PORT", isPort, Number),
+      user: validate(env.DB_USER, "DB_USER", isString, String),
+      password: validate(env.DB_PASSWORD, "DB_PASSWORD", isString, String),
+      name: validate(env.DB_NAME, "DB_NAME", isString, String)
+    },
     api: {
       port: validate(env.API_PORT, "API_PORT", isPort, Number),
-      host: validate(env.API_HOST, "API_HOST", isString, String),
       cookie: {
         secret: validate(
           env.API_COOKIE_SECRET,
@@ -72,7 +78,9 @@ export const createConfig: (env: Record<string, unknown>) => AppConfig =
     nodeEnv: validate(
       env.NODE_ENV,
       "NODE_ENV",
-      v => isString(v) && ["development", "production", "test"].includes(v),
+      v =>
+        isString(v) &&
+        ["development", "production", "test"].includes(v as string),
       String
     ) as "development" | "production" | "test"
   })

@@ -1,22 +1,25 @@
+import { EntityManager } from "@mikro-orm/postgresql"
 import { Account } from "@/modules/identity/domain/entities/account"
 import { AccountsRepository } from "@/modules/identity/domain/repositories/accounts.repository"
 
-export class InMemoryAccountsRepository implements AccountsRepository {
-  constructor(private readonly accountDatabase: Map<string, Account>) {}
+export class MikroORMAccountsRepository implements AccountsRepository {
+  constructor(private readonly em: EntityManager) {}
 
   async add(account: Account) {
-    this.accountDatabase.set(account.id, account)
+    this.em.persist(account)
   }
 
   async findById(accountId: string) {
-    return this.accountDatabase.get(accountId) ?? null
+    return await this.em.findOne(Account, {
+      id: accountId,
+      deletedAt: null
+    })
   }
 
   async findByEmail(email: string) {
-    return (
-      Array.from(this.accountDatabase.values()).find(
-        account => account.email === email
-      ) ?? null
-    )
+    return await this.em.findOne(Account, {
+      email: email,
+      deletedAt: null
+    })
   }
 }

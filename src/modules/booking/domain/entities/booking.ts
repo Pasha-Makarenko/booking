@@ -1,7 +1,7 @@
 import { BaseEntity } from "@/modules/shared/domain/entites/base.entity"
 import { ConflictException } from "@/modules/shared/domain/exceptions/conflict.exception"
 import { Timeslot } from "../value-objects/timeslot.value-object"
-import { Resource } from "./resource.entity"
+import { Resource } from "./resource"
 
 export class Booking extends BaseEntity {
   private _cancelledAt: Date | null = null

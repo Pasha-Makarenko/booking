@@ -1,8 +1,10 @@
+import { FilterQuery } from "@mikro-orm/core"
+import { EntityManager } from "@mikro-orm/postgresql"
 import { BookingReadRepository } from "@/modules/booking/application/interfaces/booking-read.repository"
-import { Booking } from "@/modules/booking/domain/entities/booking.entity"
+import { Booking } from "@/modules/booking/domain/entities/booking"
 
-export class InMemoryBookingReadRepository implements BookingReadRepository {
-  constructor(private readonly bookingDatabase: Map<string, Booking>) {}
+export class MikroOrmBookingReadRepository implements BookingReadRepository {
+  constructor(private readonly em: EntityManager) {}
 
   async findBookings(
     accountId: string,
@@ -13,33 +15,31 @@ export class InMemoryBookingReadRepository implements BookingReadRepository {
     startDate?: Date,
     endDate?: Date
   ) {
-    const bookings = Array.from(this.bookingDatabase.values()).filter(
-      booking => {
-        let condition = booking.accountId === accountId
-
-        if (isCancelled !== undefined) {
-          condition =
-            condition && (booking.cancelledAt !== null) === isCancelled
-        }
-        if (resourceId !== undefined) {
-          condition = condition && booking.resource.id === resourceId
-        }
-        if (startDate !== undefined) {
-          condition = condition && booking.timeslot.startDate >= startDate
-        }
-        if (endDate !== undefined) {
-          condition = condition && booking.timeslot.endDate <= endDate
-        }
-
-        return condition
-      }
-    )
-
-    const total = bookings.length
-
-    return {
-      bookings: bookings.slice(offset, offset + take),
-      total
+    const where: FilterQuery<Booking> = {
+      accountId
     }
+
+    if (isCancelled !== undefined) {
+      where.cancelledAt = isCancelled ? { $ne: null } : null
+    }
+
+    if (resourceId !== undefined) {
+      where.resource = resourceId
+    }
+
+    if (startDate !== undefined || endDate !== undefined) {
+      where.timeslot = {
+        ...(startDate !== undefined && { startDate: { $gte: startDate } }),
+        ...(endDate !== undefined && { endDate: { $lte: endDate } })
+      }
+    }
+
+    const [bookings, total] = await this.em.findAndCount(Booking, where, {
+      populate: ["resource"],
+      offset,
+      limit: take
+    })
+
+    return { bookings, total }
   }
 }

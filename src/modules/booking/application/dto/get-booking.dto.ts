@@ -1,15 +1,15 @@
-import { Booking } from "@/modules/booking/domain/entities/booking.entity"
+import { Booking } from "@/modules/booking/domain/entities/booking"
 import {
   Dto,
   ResponseDto
 } from "@/modules/shared/application/interfaces/dto.interface"
-import { isString } from "@/modules/shared/domain/validators"
+import { isUuid } from "@/modules/shared/domain/validators"
 
 export class GetBookingDto implements Dto {
   constructor(public readonly bookingId: string) {}
 
   isValid() {
-    return isString(this.bookingId)
+    return isUuid(this.bookingId)
   }
 }
 

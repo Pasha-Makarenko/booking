@@ -1,4 +1,4 @@
-import { Resource } from "@/modules/booking/domain/entities/resource.entity"
+import { Resource } from "@/modules/booking/domain/entities/resource"
 import { PaginationDto } from "@/modules/shared/application/dto/pagination.dto"
 import {
   Dto,
@@ -35,7 +35,9 @@ export class GetResourceListDto implements Dto {
         isUndefined(this.search)) &&
       ((isDate(this.startDate) && isDate(this.endDate)) ||
         (isUndefined(this.startDate) && isUndefined(this.endDate))) &&
-      (isBoolean(this.onlyAvailable) || isUndefined(this.onlyAvailable))
+      (isBoolean(this.onlyAvailable) || isUndefined(this.onlyAvailable)) &&
+      (this.onlyAvailable !== true ||
+        (isDate(this.startDate) && isDate(this.endDate)))
     )
   }
 }

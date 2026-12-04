@@ -1,4 +1,4 @@
-import { Booking } from "@/modules/booking/domain/entities/booking.entity"
+import { Booking } from "@/modules/booking/domain/entities/booking"
 
 export const BOOKING_READ_REPOSITORY = Symbol("BOOKING_READ_REPOSITORY")
 

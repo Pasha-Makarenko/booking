@@ -1,4 +1,4 @@
-import { Resource } from "@/modules/booking/domain/entities/resource.entity"
+import { Resource } from "@/modules/booking/domain/entities/resource"
 import {
   Dto,
   ResponseDto
@@ -6,8 +6,8 @@ import {
 import {
   isBoolean,
   isDate,
-  isString,
-  isUndefined
+  isUndefined,
+  isUuid
 } from "@/modules/shared/domain/validators"
 
 export class GetResourceDto implements Dto {
@@ -20,10 +20,12 @@ export class GetResourceDto implements Dto {
 
   isValid() {
     return (
-      isString(this.resourceId) &&
+      isUuid(this.resourceId) &&
       ((isDate(this.startDate) && isDate(this.endDate)) ||
         (isUndefined(this.startDate) && isUndefined(this.endDate))) &&
-      (isBoolean(this.onlyAvailable) || isUndefined(this.onlyAvailable))
+      (isBoolean(this.onlyAvailable) || isUndefined(this.onlyAvailable)) &&
+      (this.onlyAvailable !== true ||
+        (isDate(this.startDate) && isDate(this.endDate)))
     )
   }
 }

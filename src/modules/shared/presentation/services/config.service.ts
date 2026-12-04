@@ -1,7 +1,13 @@
 export interface AppConfig {
+  database: {
+    host: string
+    port: number
+    user: string
+    password: string
+    name: string
+  }
   api: {
     port: number
-    host: string
     cookie: {
       secret: string
     }

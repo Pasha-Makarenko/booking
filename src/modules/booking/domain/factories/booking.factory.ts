@@ -1,7 +1,7 @@
 import { ConflictException } from "@/modules/shared/domain/exceptions/conflict.exception"
 import { NotFoundException } from "@/modules/shared/domain/exceptions/not-found.exception"
 import { IdGenerator } from "@/modules/shared/domain/services/id-generator.service"
-import { Booking } from "../entities/booking.entity"
+import { Booking } from "../entities/booking"
 import { BookingRepository } from "../repositories/booking.repository"
 import { ResourceRepository } from "../repositories/resource.repository"
 import { Timeslot } from "../value-objects/timeslot.value-object"

@@ -1,4 +1,4 @@
-import { Resource } from "../entities/resource.entity"
+import { Resource } from "../entities/resource"
 
 export const RESOURCE_REPOSITORY = Symbol("RESOURCE_REPOSITORY")
 

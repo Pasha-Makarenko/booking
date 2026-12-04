@@ -1,4 +1,4 @@
-import { Booking } from "../entities/booking.entity"
+import { Booking } from "../entities/booking"
 import { Timeslot } from "../value-objects/timeslot.value-object"
 
 export const BOOKING_REPOSITORY = Symbol("BOOKING_REPOSITORY")
