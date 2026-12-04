@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: booking-staging
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: checksPass
+    healthCheckPath: /version
+    envVars:
+      - key: API_PORT
+        value: 10000
+      - key: API_COOKIE_SECRET
+        generateValue: true
+      - key: API_AUTH_SESSION_TTL
+        value: 86400000
+      - key: API_AUTH_SESSION_REFRESH_FACTOR
+        value: 0.7
+      - key: API_AUTH_TOKEN_TTL
+        value: 3600000
+      - key: SEED_ON_START
+        value: "true"
+      - key: DB_HOST
+        fromDatabase:
+          name: booking-staging-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: booking-staging-db
+          property: port
+      - key: DB_USER
+        fromDatabase:
+          name: booking-staging-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: booking-staging-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: booking-staging-db
+          property: database
+
+databases:
+  - name: booking-staging-db
+    plan: free
+    postgresMajorVersion: "18"
