@@ -50,54 +50,104 @@ const setup = (booking: Booking | null, accountId: string | null) => {
   }
 }
 
-const failsWith = (expectedCode: string) => (error: unknown) =>
-  (error as { code?: string }).code === expectedCode
+const failsWith =
+  (expectedCode: string, message: string) => (error: unknown) => {
+    const { code, message: actual } = error as {
+      code?: string
+      message?: string
+    }
+
+    return code === expectedCode && actual === message
+  }
 
 describe("CancelBooking use case", () => {
   it("cancels the booking of the owner and returns its id", async () => {
     const booking = newBooking()
-    const { run } = setup(booking, OWNER)
+    const { run, repository, transactions, identity, logger } = setup(
+      booking,
+      OWNER
+    )
 
     assert.equal(await run(), BOOKING_ID)
 
     assert.notEqual(booking.cancelledAt, null)
+    assert.equal(repository.findById.count, 1)
+    assert.deepEqual(repository.findById.calls[0], [BOOKING_ID])
+    assert.equal(transactions.transaction.count, 1)
+    assert.equal(identity.getCurrentAccountId.count, 1)
+    assert.equal(logger.log.count, 2)
   })
 
   it("rejects a booking id that is not a uuid before touching anything", async () => {
-    const { run } = setup(newBooking(), OWNER)
+    const { run, repository, transactions, identity, logger } = setup(
+      newBooking(),
+      OWNER
+    )
 
-    await assert.rejects(run("123"), failsWith(INVALID_DATA_EXCEPTION_CODE))
+    await assert.rejects(
+      run("123"),
+      failsWith(INVALID_DATA_EXCEPTION_CODE, "Invalid booking data")
+    )
+
+    assert.equal(repository.findById.count, 0)
+    assert.equal(transactions.transaction.count, 0)
+    assert.equal(identity.getCurrentAccountId.count, 0)
+    assert.equal(logger.log.count, 1)
   })
 
   it("rejects an anonymous caller without opening a transaction", async () => {
     const booking = newBooking()
-    const { run } = setup(booking, null)
+    const { run, repository, transactions } = setup(booking, null)
 
-    await assert.rejects(run(), failsWith(UNAUTHORIZED_EXCEPTION_CODE))
+    await assert.rejects(
+      run(),
+      failsWith(UNAUTHORIZED_EXCEPTION_CODE, "Unauthorized")
+    )
 
     assert.equal(booking.cancelledAt, null)
+    assert.equal(repository.findById.count, 0)
+    assert.equal(transactions.transaction.count, 0)
   })
 
   it("reports a missing booking as not found", async () => {
-    const { run } = setup(null, OWNER)
+    const { run, repository, transactions, logger } = setup(null, OWNER)
 
-    await assert.rejects(run(), failsWith(NOT_FOUND_EXCEPTION_CODE))
+    await assert.rejects(
+      run(),
+      failsWith(NOT_FOUND_EXCEPTION_CODE, "Booking not found")
+    )
+
+    assert.equal(repository.findById.count, 1)
+    assert.equal(transactions.transaction.count, 1)
+    assert.equal(logger.log.count, 1)
   })
 
   it("forbids cancelling a booking of someone else and leaves it untouched", async () => {
     const booking = newBooking()
-    const { run } = setup(booking, STRANGER)
+    const { run, repository, logger } = setup(booking, STRANGER)
 
-    await assert.rejects(run(), failsWith(FORBIDDEN_EXCEPTION_CODE))
+    await assert.rejects(
+      run(),
+      failsWith(FORBIDDEN_EXCEPTION_CODE, "Forbidden")
+    )
 
     assert.equal(booking.cancelledAt, null)
+    assert.equal(repository.findById.count, 1)
+    assert.equal(logger.log.count, 1)
   })
 
   it("reports a second cancel as conflict", async () => {
-    const { run } = setup(newBooking(), OWNER)
+    const { run, repository, transactions, logger } = setup(newBooking(), OWNER)
 
     await run()
 
-    await assert.rejects(run(), failsWith(CONFLICT_EXCEPTION_CODE))
+    await assert.rejects(
+      run(),
+      failsWith(CONFLICT_EXCEPTION_CODE, "Booking already cancelled")
+    )
+
+    assert.equal(repository.findById.count, 2)
+    assert.equal(transactions.transaction.count, 2)
+    assert.equal(logger.log.count, 3)
   })
 })
