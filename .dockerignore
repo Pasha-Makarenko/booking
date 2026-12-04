@@ -1,0 +1,10 @@
+.git
+.context
+.idea
+.vscode
+node_modules
+dist
+data
+.env*
+!.env.example
+*.md
