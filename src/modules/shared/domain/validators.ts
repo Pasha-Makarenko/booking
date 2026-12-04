@@ -7,6 +7,11 @@ export const maxValue = (value: number, max: number) =>
   isNumber(value) && value <= max
 export const isDate = (value: unknown) => value instanceof Date
 export const isString = (value: unknown) => typeof value === "string"
+
+const uuidRegex =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const isUuid = (value: unknown) =>
+  typeof value === "string" && uuidRegex.test(value)
 export const minLength = (value: string, length: number) =>
   isString(value) && value.length >= length
 export const maxLength = (value: string, length: number) =>
