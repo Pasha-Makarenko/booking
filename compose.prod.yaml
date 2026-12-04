@@ -1,0 +1,34 @@
+services:
+  migrate:
+    container_name: booking.migrate.prod
+    build:
+      context: .
+      target: migrator
+    env_file:
+      - .env.production
+    environment:
+      DB_HOST: database
+      DB_PORT: 5432
+    restart: "no"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  server:
+    container_name: booking.server.prod
+    build:
+      context: .
+      target: production
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+    ports:
+      - "${API_PORT}:${API_PORT}"
+    env_file:
+      - .env.production
+    environment:
+      DB_HOST: database
+      DB_PORT: 5432
+    restart: always
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
