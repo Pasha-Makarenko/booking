@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import { Timeslot } from "@/modules/booking/domain/value-objects/timeslot.value-object"
-import { INVALID_DATA_EXCEPTION_CODE } from "@/modules/shared/domain/exceptions/invalid-data.exception"
+import { InvalidDataException } from "@/modules/shared/domain/exceptions/invalid-data.exception"
 
 const at = (hour: number) => new Date(Date.UTC(2030, 0, 1, hour))
 
@@ -14,15 +14,11 @@ describe("Timeslot constructor", () => {
   })
 
   it("rejects end before start", () => {
-    assert.throws(() => new Timeslot(at(11), at(10)), {
-      code: INVALID_DATA_EXCEPTION_CODE
-    })
+    assert.throws(() => new Timeslot(at(11), at(10)), InvalidDataException)
   })
 
   it("rejects zero length slot", () => {
-    assert.throws(() => new Timeslot(at(10), at(10)), {
-      code: INVALID_DATA_EXCEPTION_CODE
-    })
+    assert.throws(() => new Timeslot(at(10), at(10)), InvalidDataException)
   })
 
   it("accepts a slot of one millisecond", () => {
