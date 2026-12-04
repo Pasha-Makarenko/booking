@@ -27,6 +27,17 @@ describe("Timeslot constructor", () => {
 
     assert.doesNotThrow(() => new Timeslot(start, end))
   })
+
+  it("rejects invalid dates", () => {
+    assert.throws(
+      () => new Timeslot(new Date("garbage"), at(10)),
+      InvalidDataException
+    )
+    assert.throws(
+      () => new Timeslot(at(10), new Date("garbage")),
+      InvalidDataException
+    )
+  })
 })
 
 describe("Timeslot.isOverlapping", () => {

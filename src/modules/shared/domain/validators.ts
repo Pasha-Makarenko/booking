@@ -5,7 +5,8 @@ export const minValue = (value: number, min: number) =>
   isNumber(value) && value >= min
 export const maxValue = (value: number, max: number) =>
   isNumber(value) && value <= max
-export const isDate = (value: unknown) => value instanceof Date
+export const isDate = (value: unknown) =>
+  value instanceof Date && !Number.isNaN(value.getTime())
 export const isString = (value: unknown) => typeof value === "string"
 
 const uuidRegex =

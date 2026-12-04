@@ -275,6 +275,19 @@ describe("api end to end", () => {
       }
     })
 
+    it("answers 400 for an invalid date instead of failing with 500", async () => {
+      const { client } = await signedIn()
+      const resource = await newResource()
+
+      const res = await client.post(`${API}/bookings`, {
+        resourceId: resource.id,
+        startDate: "garbage",
+        endDate: "2030-01-01T11:00:00Z"
+      })
+
+      assert.equal(res.status, 400)
+    })
+
     it("answers 400 for a resource id that is not a uuid", async () => {
       const { client } = await signedIn()
 
@@ -389,6 +402,10 @@ describe("api end to end", () => {
 
       assert.equal(
         (await client.get(`${API}/bookings?resourceId=x`)).status,
+        400
+      )
+      assert.equal(
+        (await client.get(`${API}/bookings?startDate=garbage`)).status,
         400
       )
     })

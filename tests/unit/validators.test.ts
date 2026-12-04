@@ -59,6 +59,10 @@ describe("type guards", () => {
     assert.equal(isDate("2030-01-01"), false)
     assert.equal(isDate(1893456000000), false)
   })
+
+  it("isDate rejects an invalid date", () => {
+    assert.equal(isDate(new Date("garbage")), false)
+  })
 })
 
 describe("number bounds", () => {
