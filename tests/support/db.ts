@@ -1,5 +1,5 @@
 import { MikroORM } from "@mikro-orm/postgresql"
-import config from "../../mikro-orm.config"
+import config from "@/db/mikro-orm.config"
 
 const init = async () =>
   (await MikroORM.init({ ...config, debug: false })) as unknown as MikroORM

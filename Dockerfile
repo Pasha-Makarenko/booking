@@ -34,5 +34,7 @@ ENV NODE_ENV=production
 ENV GIT_SHA=${GIT_SHA}
 COPY --chown=node:node --from=build /usr/src/app/node_modules ./node_modules
 COPY --chown=node:node --from=build /usr/src/app/dist ./dist
+COPY --chown=node:node sql ./sql
+COPY --chown=node:node scripts/entrypoint.sh ./scripts/entrypoint.sh
 USER node
-CMD ["node", "dist/main.js"]
+ENTRYPOINT ["sh", "scripts/entrypoint.sh"]

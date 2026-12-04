@@ -24,6 +24,8 @@
     "migration:up": "mikro-orm migration:up",
     "migration:down": "mikro-orm migration:down",
     "seed": "mikro-orm seeder:run",
+    "db:data": "tsx src/db/sql-steps.ts sql/data",
+    "db:indexes": "tsx src/db/sql-steps.ts sql/indexes",
     "test": "tsx tests/run.ts",
     "test:unit": "node --import tsx --test tests/unit/*.test.ts",
     "test:coverage": "COVERAGE=1 tsx tests/run.ts",
@@ -32,8 +34,10 @@
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
     "@mikro-orm/core": "^7.2.13",
+    "@mikro-orm/migrations": "^7.2.13",
     "@mikro-orm/nestjs": "^7.1.0",
     "@mikro-orm/postgresql": "^7.2.13",
+    "@mikro-orm/seeder": "^7.2.13",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-fastify": "^12.6.3",
@@ -47,8 +51,6 @@
     "@commitlint/cli": "^20.5.3",
     "@commitlint/config-conventional": "^20.5.3",
     "@mikro-orm/cli": "^7.2.13",
-    "@mikro-orm/migrations": "^7.2.13",
-    "@mikro-orm/seeder": "^7.2.13",
     "@nestjs/cli": "^12.0.15",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/tap-runner": "^10.1.1",
@@ -61,5 +63,10 @@
     "testcontainers": "^12.2.2",
     "tsx": "^4.23.15",
     "typescript": "^6"
+  },
+  "mikro-orm": {
+    "configPaths": [
+      "./src/db/mikro-orm.config.ts"
+    ]
   }
 }
