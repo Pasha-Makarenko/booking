@@ -35,7 +35,7 @@ export default defineConfig({
     pathTs: "./src/db/migrations",
     glob: "!(*.d).{js,ts,cjs,mjs}",
     transactional: true,
-    disableForeignKeys: true,
+    disableForeignKeys: false,
     allOrNothing: true
   },
   seeder: {

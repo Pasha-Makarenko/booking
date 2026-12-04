@@ -23,14 +23,18 @@ docker run -d --name "$DB" --network "$NET" \
   postgres:18-alpine >/dev/null
 
 i=0
-until docker exec "$DB" pg_isready -U booking -d booking >/dev/null 2>&1; do
+until docker exec "$DB" pg_isready -h 127.0.0.1 -U booking -d booking >/dev/null 2>&1; do
   i=$((i + 1)); [ "$i" -gt 30 ] && { echo "FAIL: БД не стартувала" >&2; exit 1; }
   sleep 1
 done
 
+# Приложение ходит под обычным пользователем без прав суперюзера, як на Render
+docker exec "$DB" psql -U booking -d booking -c "create role app login password 'app'" \
+  -c "alter database booking owner to app" >/dev/null
+
 start_app() {
   docker run -d --name "$APP" --network "$NET" -p "$PORT:3000" \
-    -e DB_HOST="$DB" -e DB_PORT=5432 -e DB_USER=booking -e DB_PASSWORD=booking -e DB_NAME=booking \
+    -e DB_HOST="$DB" -e DB_PORT=5432 -e DB_USER=app -e DB_PASSWORD=app -e DB_NAME=booking \
     -e API_PORT=3000 -e API_COOKIE_SECRET=smoke -e API_AUTH_SESSION_TTL=86400000 \
     -e API_AUTH_SESSION_REFRESH_FACTOR=0.7 -e API_AUTH_TOKEN_TTL=3600000 \
     -e SEED_ON_START=true "$IMAGE" >/dev/null
