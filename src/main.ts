@@ -96,3 +96,5 @@ async function bootstrap() {
 }
 
 bootstrap()
+
+export const broken = 1;;
