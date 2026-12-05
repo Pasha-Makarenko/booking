@@ -28,7 +28,6 @@ until docker exec "$DB" pg_isready -h 127.0.0.1 -U booking -d booking >/dev/null
   sleep 1
 done
 
-# Приложение ходит под обычным пользователем без прав суперюзера, як на Render
 docker exec "$DB" psql -U booking -d booking -c "create role app login password 'app'" \
   -c "alter database booking owner to app" >/dev/null
 
