@@ -5,7 +5,7 @@ export class Timeslot {
     private _startDate: Date,
     private _endDate: Date
   ) {
-    if (!(this._startDate < this._endDate)) {
+    if (!(this._startDate <= this._endDate)) {
       throw new InvalidDataException("Start date must be before end date")
     }
   }
