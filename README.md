@@ -41,6 +41,7 @@ pnpm seed
 pnpm dev
 ```
 
+
 ## Команди
 
 - `make up` / `make down`: dev-оточення в docker (міграції і сід накочує одноразовий сервіс migrate)
