@@ -57,6 +57,10 @@ pnpm dev
 - `make ci`: те саме, що робить CI: формат, лінт, типи, збірка, тести
 - `make ci-audit`: у тимчасовій копії ламає код і перевіряє, що кожна перевірка CI падає
 - `make image-smoke`: збирає production образ, запускає його на порожній БД і перевіряє міграції, `/version` і повторний старт
+- `make load-seed`: дані для навантаження
+- `make load`: навантаження, p50 p95 p99 і rps. З `PID=<pid сервера>` ще CPU і RSS
+- `make profile`: CPU профіль під навантаженням
+- `make explain`: EXPLAIN ANALYZE ключових запитів
 - `pnpm up:prod` / `pnpm down:prod`: prod оточення
 
 
@@ -67,3 +71,10 @@ CI лежить у `.github/workflows/ci.yml`, обов'язковий чек д
 Деплой на staging робить Render за `render.yaml` після зеленого CI на main. Воркфлоу `cd` чекає, поки staging віддасть SHA коміту, адреса береться зі змінної репозиторію `STAGING_URL`
 
 Контейнер на старті сам накочує міграції структури, сід вмикається `SEED_ON_START=true`. Індекси з `sql/indexes` і оновлення даних з `sql/data` виконуються окремим кроком після старту, команди `pnpm db:indexes` і `pnpm db:data`
+
+
+## Перформанс
+
+Порядок: `make up`, `make load-seed`, `make profile`, `make explain`. Профіль піднімає свій сервер на порту 3100. Звіти в `reports/`. Цифри в `DEFENSE-lab5.md`
+
+Хешування паролів лежить в окремому пакеті `packages/password-hasher`, тому build, typecheck і dev спершу запускають `pnpm build:libs`

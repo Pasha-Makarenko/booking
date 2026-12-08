@@ -22,7 +22,7 @@ export class AccountFactory {
       })
     }
 
-    const hashedPassword = this.hashService.hash(password)
+    const hashedPassword = await this.hashService.hash(password)
 
     return new Account(this.idGenerator.generate(), email, hashedPassword)
   }

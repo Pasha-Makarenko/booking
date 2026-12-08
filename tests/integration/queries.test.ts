@@ -114,6 +114,32 @@ describe("read repositories on real postgres", () => {
     )
   })
 
+  it("treats a neighbour slot and a cancelled booking as free in a window", async () => {
+    const { em } = await getOrm()
+    const neighbour = await createResource(em)
+    const cancelled = await createResource(em)
+    const inside = await createResource(em)
+    await book(ME, neighbour.id, 8, 10)
+    await book(ME, inside.id, 10, 12)
+    const toCancel = await book(ME, cancelled.id, 10, 12)
+    await as(ME, stack =>
+      stack.cancelBooking.execute(new CancelBookingDto(toCancel))
+    )
+
+    const found = await as(ME, stack =>
+      stack.resourceReads.findResources(
+        0,
+        20,
+        undefined,
+        new Timeslot(at(10), at(11)),
+        true
+      )
+    )
+    const ids = found.resources.map(r => r.resource.id).sort()
+
+    assert.deepEqual(ids, [neighbour.id, cancelled.id].sort())
+  })
+
   it("searches resources by name and treats like wildcards literally", async () => {
     const { em } = await getOrm()
     await createResource(em, "Alpha 100%")

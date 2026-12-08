@@ -58,8 +58,24 @@ check_version() {
   echo "/version: $got"
 }
 
+check_auth() {
+  api="http://localhost:$PORT/api/v1/auth"
+  mail="smoke-$$-$(date +%s)@example.com"
+  body="{\"email\":\"$mail\",\"password\":\"Passw0rd!x\"}"
+  reg="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d "$body" "$api/register")"
+  log="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d "$body" "$api/login")"
+  bad="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' \
+    -d "{\"email\":\"$mail\",\"password\":\"Wrong0pass!x\"}" "$api/login")"
+  if [ "$reg" != "201" ] || [ "$log" != "200" ] || [ "$bad" != "401" ]; then
+    echo "FAIL: хешування в образі: register $reg, login $log, хибний пароль $bad" >&2
+    exit 1
+  fi
+  echo "register 201, login 200, хибний пароль 401"
+}
+
 start_app
 check_version
+check_auth
 
 resources="$(docker exec "$DB" psql -U booking -d booking -tAc 'select count(*) from resources')"
 [ "$resources" = "3" ] || { echo "FAIL: у resources $resources рядків замість 3" >&2; exit 1; }

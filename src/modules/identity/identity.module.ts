@@ -1,3 +1,4 @@
+import { createPasswordHasher, NodeCrypto } from "@booking/password-hasher"
 import { MikroOrmModule } from "@mikro-orm/nestjs"
 import { EntityManager } from "@mikro-orm/postgresql"
 import { Logger, MiddlewareConsumer, Module, NestModule } from "@nestjs/common"
@@ -27,7 +28,7 @@ import { MikroORMSessionsRepository } from "@/modules/identity/infrastructure/pe
 import { AccountSchema } from "@/modules/identity/infrastructure/persistance/schemas/account.schema"
 import { SessionSchema } from "@/modules/identity/infrastructure/persistance/schemas/session.schema"
 import { AlsService } from "@/modules/identity/infrastructure/services/als.service"
-import { CryptoHashService } from "@/modules/identity/infrastructure/services/hash.service"
+import { PasswordHasherHashService } from "@/modules/identity/infrastructure/services/hash.service"
 import { AlsIdentityProvider } from "@/modules/identity/infrastructure/services/identity.provider"
 import { IdentityController } from "@/modules/identity/presentation/controllers/identity.controller"
 import { IdentityMiddleware } from "@/modules/identity/presentation/middlewares/identity.middleware"
@@ -55,7 +56,10 @@ import { SharedModule } from "@/modules/shared/shared.module"
   providers: [
     {
       provide: HASH_SERVICE,
-      useClass: CryptoHashService
+      useFactory: () =>
+        new PasswordHasherHashService(
+          createPasswordHasher({ crypto: new NodeCrypto() })
+        )
     },
     {
       provide: AlsService,
