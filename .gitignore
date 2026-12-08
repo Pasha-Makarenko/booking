@@ -7,3 +7,5 @@
 !.env.example
 /reports
 /.stryker-tmp
+/packages/*/dist
+/packages/*/*.tsbuildinfo

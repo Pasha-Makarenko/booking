@@ -45,7 +45,10 @@ export class Login {
       throw new UnauthorizedException("Invalid credentials")
     }
 
-    const isMatches = this.hashService.compare(password, account.hashedPassword)
+    const isMatches = await this.hashService.compare(
+      password,
+      account.hashedPassword
+    )
 
     if (!isMatches) {
       throw new UnauthorizedException("Invalid credentials")

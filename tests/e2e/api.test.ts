@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { randomBytes, scryptSync } from "node:crypto"
 import { after, before, beforeEach, describe, it } from "node:test"
 import { Client } from "../support/client"
 import { closeOrm, getOrm, resetDatabase } from "../support/db"
@@ -88,6 +89,33 @@ describe("api end to end", () => {
 
       assert.equal(me.status, 200)
       assert.equal(me.body.email, email)
+    })
+
+    it("logs in with a password hashed in the format before the hasher library", async () => {
+      const { em } = await getOrm()
+      const email = `legacy-${Date.now()}@example.com`
+      const salt = randomBytes(16).toString("hex")
+      const legacy = `${salt}:${scryptSync(PASSWORD, salt, 64).toString("hex")}`
+
+      await em
+        .getConnection()
+        .execute(
+          "insert into accounts (id, created_at, updated_at, email, hashed_password) values (?, now(), now(), ?, ?)",
+          [UNKNOWN_ID, email, legacy]
+        )
+
+      const client = newClient()
+      const ok = await client.post(`${API}/auth/login`, {
+        email,
+        password: PASSWORD
+      })
+      const bad = await newClient().post(`${API}/auth/login`, {
+        email,
+        password: "Wrong0pass!x"
+      })
+
+      assert.equal(ok.status, 200)
+      assert.equal(bad.status, 401)
     })
 
     it("sets the session cookie as http only", async () => {

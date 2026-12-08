@@ -1,19 +1,14 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto"
+import type { PasswordHasher } from "@booking/password-hasher"
 import { HashService } from "@/modules/identity/domain/services/hash.service"
 
-const SEPARATOR = ":"
+export class PasswordHasherHashService implements HashService {
+  constructor(private readonly hasher: PasswordHasher) {}
 
-export class CryptoHashService implements HashService {
   hash(value: string) {
-    const salt = randomBytes(16).toString("hex")
-    const derivedKey = scryptSync(value, salt, 64)
-    return salt + SEPARATOR + derivedKey.toString("hex")
+    return this.hasher.hash(value)
   }
 
   compare(value: string, hash: string) {
-    const [salt, key] = hash.split(SEPARATOR)
-    const keyBuffer = Buffer.from(key, "hex")
-    const derivedKey = scryptSync(value, salt, 64)
-    return timingSafeEqual(keyBuffer, derivedKey)
+    return this.hasher.verify(value, hash)
   }
 }

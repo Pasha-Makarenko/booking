@@ -1,3 +1,4 @@
+import { createPasswordHasher, NodeCrypto } from "@booking/password-hasher"
 import type { EntityManager } from "@mikro-orm/postgresql"
 import { CancelBooking } from "@/modules/booking/application/commands/cancel-booking.command"
 import { CreateBooking } from "@/modules/booking/application/commands/create-booking.command"
@@ -11,7 +12,7 @@ import { Register } from "@/modules/identity/application/commands/register.comma
 import { AccountFactory } from "@/modules/identity/domain/factories/account.factory"
 import { MikroORMAccountsRepository } from "@/modules/identity/infrastructure/persistance/repositories/accounts.repository"
 import { MikroORMSessionsRepository } from "@/modules/identity/infrastructure/persistance/repositories/sessions.repository"
-import { CryptoHashService } from "@/modules/identity/infrastructure/services/hash.service"
+import { PasswordHasherHashService } from "@/modules/identity/infrastructure/services/hash.service"
 import type { Logger } from "@/modules/shared/application/interfaces/logger.interface"
 import { MikroORMTransactionsManager } from "@/modules/shared/infrastructure/persistance/managers/transactions.manager"
 import { PostgresExceptionTranslator } from "@/modules/shared/infrastructure/persistance/translators/postgres.exception.translator"
@@ -40,7 +41,9 @@ export const buildStack = (em: EntityManager, accountId: string | null) => {
   const bookingFactory = new BookingFactory(resources, bookings, ids)
   const accountFactory = new AccountFactory(
     accounts,
-    new CryptoHashService(),
+    new PasswordHasherHashService(
+      createPasswordHasher({ crypto: new NodeCrypto() })
+    ),
     ids
   )
 

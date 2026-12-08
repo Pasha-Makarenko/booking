@@ -21,7 +21,11 @@ describe("accounts on real postgres", () => {
     assert.ok(account)
     assert.equal(account.email, "a@example.com")
     assert.notEqual(account.hashedPassword, PASSWORD)
-    assert.ok(account.hashedPassword.includes(":"))
+    assert.match(
+      account.hashedPassword,
+      /^scrypt\$\d+\$\d+\$\d+\$[0-9a-f]+\$[0-9a-f]+$/
+    )
+    assert.ok(!account.hashedPassword.includes(PASSWORD))
   })
 
   it("rejects the same email twice", async () => {
