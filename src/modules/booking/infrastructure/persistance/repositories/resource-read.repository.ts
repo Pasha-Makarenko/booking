@@ -45,10 +45,9 @@ export class MikroOrmResourceReadRepository implements ResourceReadRepository {
               select 1 from bookings b
               where b.resource_id = ${alias}.id
                 and b.cancelled_at is null
-                and b.start_date < ?
-                and b.end_date > ?
+                and tstzrange(b.start_date, b.end_date) && tstzrange(?::timestamptz, ?::timestamptz)
             )`,
-          [timeslot.endDate, timeslot.startDate]
+          [timeslot.startDate, timeslot.endDate]
         )
       )
 
