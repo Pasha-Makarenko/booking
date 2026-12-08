@@ -19,4 +19,4 @@ DEFENSE. Завдання 5: перформанс і винесення бібл
 3. `make explain`: вільність у вікні 1.3 мс замість 13.1, без seq scan
 4. `make ci`: 104 тести проходять, `make ci-audit` і `make image-smoke` теж
 5. генератор і сервер на одній машині, цифри порівнювати лише між собою
-6. версія `/version`: підставити
+6. staging: https://booking-staging-fr6e.onrender.com, версія `/version`: 29af0d3
